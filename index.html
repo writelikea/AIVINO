@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude & Claude Code — Site Builder</title>
+<title>Vino & Vino code</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@ button,input,textarea{font:inherit;color:inherit}
 .mode-btn{border:0;background:transparent;color:var(--mute);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.84rem;font-weight:600}
 .mode-btn.active{background:var(--accent);color:var(--accent-ink)}
 
-/* Claude Chat mode */
+/* Vino Chat mode */
 .chat-view{flex:1;display:flex;flex-direction:column;min-height:0}
 .msgs{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:16px}
 .msg{max-width:740px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:4px}
@@ -60,7 +60,7 @@ button,input,textarea{font:inherit;color:inherit}
 .in-box textarea{width:100%;background:transparent;border:0;resize:none;outline:none;min-height:40px;max-height:160px;font-size:.95rem}
 .in-foot{display:flex;justify-content:flex-end;gap:8px}
 
-/* Claude Code mode */
+/* Vino code mode */
 .code-view{flex:1;display:flex;min-height:0;overflow:hidden}
 .files-pane{width:230px;background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
 .pane-h{padding:10px 12px;border-bottom:1px solid var(--border);font-size:.82rem;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
@@ -92,7 +92,7 @@ button,input,textarea{font:inherit;color:inherit}
 <div class="app">
   <aside class="sb" id="sb">
     <div class="sb-top">
-      <div class="logo"><span class="mark"></span><span>Claude</span></div>
+      <div class="logo"><span class="mark"></span><span>Vino</span></div>
       <button type="button" class="btn" id="newChatBtn">+ שיחה חדשה</button>
     </div>
     <div class="chats" id="chatList"></div>
@@ -103,19 +103,19 @@ button,input,textarea{font:inherit;color:inherit}
       <div style="display:flex;align-items:center;gap:8px">
         <button type="button" class="btn" id="menuBtn">☰</button>
         <div class="mode-switch">
-          <button type="button" class="mode-btn active" id="mChat">Claude</button>
-          <button type="button" class="mode-btn" id="mCode">Claude Code</button>
+          <button type="button" class="mode-btn active" id="mChat">Vino</button>
+          <button type="button" class="mode-btn" id="mCode">Vino code</button>
         </div>
       </div>
-      <span style="font-size:.8rem;color:var(--mute)" id="statusLbl">Claude מוכן</span>
+      <span style="font-size:.8rem;color:var(--mute)" id="statusLbl">Vino מוכן</span>
     </header>
 
-    <!-- Claude Chat -->
+    <!-- Vino Chat -->
     <section class="chat-view" id="chatView">
       <div class="msgs" id="msgs"></div>
       <div class="in-wrap">
         <div class="in-box">
-          <textarea id="promptIn" rows="1" placeholder="שאל את Claude..."></textarea>
+          <textarea id="promptIn" rows="1" placeholder="שאל את Vino..."></textarea>
           <div class="in-foot">
             <button type="button" class="btn-p" id="sendBtn">שלח</button>
           </div>
@@ -123,7 +123,7 @@ button,input,textarea{font:inherit;color:inherit}
       </div>
     </section>
 
-    <!-- Claude Code Site Builder -->
+    <!-- Vino code Site Builder -->
     <section class="code-view" id="codeView" hidden>
       <div class="files-pane">
         <div class="pane-h">
@@ -143,7 +143,7 @@ button,input,textarea{font:inherit;color:inherit}
         </div>
         <textarea class="code-ta" id="codeEditor" spellcheck="false"></textarea>
         <div class="term-box">
-          <div class="term-out" id="termOut">Claude Code Site Builder ready. Describe any website to build (e.g. "build a landing page for a gym") or type "help", "ls", "run", "clear".</div>
+          <div class="term-out" id="termOut">Vino code Site Builder ready. Describe any website to build or type "help", "ls", "run", "clear".</div>
           <div class="term-in">
             <input type="text" id="termIn" placeholder="תאר איזה אתר לבנות או איזה שינוי לעשות בקוד...">
             <button type="button" class="btn-p" id="termSendBtn" style="padding:4px 12px;font-size:.78rem">בנה</button>
@@ -172,7 +172,7 @@ const S = {
   chats: [],
   activeChat: null,
   files: {
-    "index.html": "<!DOCTYPE html>\n<html lang=\"he\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>האתר שלי</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header class=\"hero\">\n    <h1>ברוכים הבאים לאתר שלי</h1>\n    <p>נבנה ב-Claude Code — ערוך את הקוד או תאר אתר חדש בטרמינל.</p>\n    <button id=\"ctaBtn\">לחץ כאן</button>\n  </header>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "index.html": "<!DOCTYPE html>\n<html lang=\"he\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>האתר שלי</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header class=\"hero\">\n    <h1>ברוכים הבאים לאתר שלי</h1>\n    <p>נבנה ב-Vino code — ערוך את הקוד או תאר אתר חדש בטרמינל.</p>\n    <button id=\"ctaBtn\">לחץ כאן</button>\n  </header>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
     "style.css": "*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}\nbody{background:#111317;color:#f5f5f5;min-height:100vh;display:grid;place-items:center;padding:24px}\n.hero{max-width:640px;background:#1b1e24;border:1px solid #2e3440;border-radius:16px;padding:32px;text-align:center;display:grid;gap:16px}\nbutton{background:#d97757;color:#111317;border:0;padding:10px 20px;border-radius:10px;font-weight:700;cursor:pointer;justify-self:center}",
     "app.js": "document.getElementById('ctaBtn').addEventListener('click', () => {\n  alert('האתר עובד מצוין!');\n});"
   },
@@ -180,7 +180,7 @@ const S = {
 };
 
 try {
-  const saved = JSON.parse(localStorage.getItem("claude_site_v1") || "null");
+  const saved = JSON.parse(localStorage.getItem("vino_site_v1") || "null");
   if(saved){
     S.chats = saved.chats || [];
     S.activeChat = saved.activeChat || null;
@@ -191,7 +191,7 @@ try {
 
 function save(){
   try {
-    localStorage.setItem("claude_site_v1", JSON.stringify({
+    localStorage.setItem("vino_site_v1", JSON.stringify({
       chats: S.chats.slice(0, 30),
       activeChat: S.activeChat,
       files: S.files,
@@ -207,7 +207,7 @@ function setMode(m){
   $("mCode").classList.toggle("active", m === "code");
   $("chatView").hidden = m !== "chat";
   $("codeView").hidden = m !== "code";
-  $("statusLbl").textContent = m === "chat" ? "Claude מוכן" : "Claude Code — בונה אתרים";
+  $("statusLbl").textContent = m === "chat" ? "Vino מוכן" : "Vino code — בונה אתרים";
   if(m === "code"){ renderFiles(); renderPreview(); }
 }
 $("mChat").onclick = () => setMode("chat");
@@ -233,7 +233,7 @@ function renderMsgs(){
   const box = $("msgs");
   box.innerHTML = "";
   const c = getChat();
-  const list = c ? c.messages : [{ who: "Claude", text: "איך אפשר לעזור? אפשר גם לעבור ל-Claude Code ולבנות אתרים שלמים." }];
+  const list = c ? c.messages : [{ who: "Vino", text: "איך אפשר לעזור? אפשר גם לעבור ל-Vino code ולבנות אתרים שלמים." }];
   list.forEach(m => {
     const d = document.createElement("div");
     d.className = "msg " + (m.who === "אתה" ? "user" : "ai");
@@ -282,9 +282,9 @@ async function sendMsg(){
   $("promptIn").value = "";
   save(); renderChats(); renderMsgs();
   $("statusLbl").textContent = "חושב...";
-  const reply = await askModel("You are Claude, a clear and helpful assistant. Respond in the user's language.", t);
-  c.messages.push({ who: "Claude", text: reply || "לא הצלחתי לקבל תגובה כרגע, נסה שוב." });
-  $("statusLbl").textContent = "Claude מוכן";
+  const reply = await askModel("You are Vino, a clear and helpful assistant. Respond in the user's language.", t);
+  c.messages.push({ who: "Vino", text: reply || "לא הצלחתי לקבל תגובה כרגע, נסה שוב." });
+  $("statusLbl").textContent = "Vino מוכן";
   save(); renderMsgs();
 }
 
@@ -292,7 +292,7 @@ $("sendBtn").onclick = sendMsg;
 $("promptIn").onkeydown = e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMsg(); } };
 $("newChatBtn").onclick = () => { S.activeChat = null; save(); renderChats(); renderMsgs(); };
 
-/* Claude Code Site Builder */
+/* Vino code Site Builder */
 function renderFiles(){
   const el = $("fileList");
   el.innerHTML = "";
@@ -391,7 +391,7 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:18px 2
   <nav><strong>${title}</strong><span>מוכן לשינוי</span></nav>
   <section class="hero">
     <h1>${title}</h1>
-    <p>אתר מעוצב ומוכן לעריכה — אפשר לבקש בטרמינל לשנות צבעים, 섹ציות, כפתורים או טקסטים.</p>
+    <p>אתר מעוצב ומוכן לעריכה — אפשר לבקש בטרמינל לשנות צבעים, סקציות, כפתורים או טקסטים.</p>
     <button class="btn" onclick="document.getElementById('out').textContent='הפעולה בוצעה בהצלחה!'">התחל עכשיו</button>
     <p id="out"></p>
   </section>
@@ -417,7 +417,7 @@ async function runTermPrompt(){
   S.files[S.activeFile] = $("codeEditor").value;
   logTerm("Building site...");
   const ans = await askModel(
-    "You are Claude Code, a web site builder. Return ONLY valid complete HTML (including embedded <style> and <script> if needed) for the requested website or edit, with no markdown code fences.",
+    "You are Vino code, a web site builder. Return ONLY valid complete HTML (including embedded <style> and <script> if needed) for the requested website or edit, with no markdown code fences.",
     `Current file (${S.activeFile}):\n${S.files[S.activeFile].slice(0, 3500)}\n\nWebsite request: ${cmd}`
   );
   let cleaned = "";
