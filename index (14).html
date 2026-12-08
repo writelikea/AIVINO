@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vino & Vino code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --bg:#141413;
+  --sb:#0e0e0d;
+  --card:#1c1c1a;
+  --card2:#252522;
+  --border:#31312d;
+  --ink:#ecebe4;
+  --mute:#9d9b92;
+  --accent:#d97757;
+  --accent-ink:#141413;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Heebo",system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none !important}
+
+.app{display:flex;height:100vh;width:100vw}
+
+/* Sidebar */
+.sb{width:268px;background:var(--sb);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sb-top{padding:14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.logo{font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.mark{width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.btn{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.86rem}
+.btn:hover{border-color:var(--accent)}
+.btn-p{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:700;font-size:.86rem}
+.btn-p:hover{filter:brightness(1.06)}
+
+.chats{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:3px}
+.chat-item{padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--mute);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item:hover,.chat-item.active{background:var(--card);color:var(--ink)}
+
+.sb-foot{padding:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.g-card{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:.79rem;display:flex;flex-direction:column;gap:3px}
+.g-on{color:var(--ok);font-weight:700}
+.g-off{color:var(--warn);font-weight:700}
+
+/* Main area */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar{height:48px;border-bottom:1px solid var(--border);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mode-switch{display:flex;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
+.mode-btn{border:0;background:transparent;color:var(--mute);padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.84rem;font-weight:600}
+.mode-btn.active{background:var(--accent);color:var(--accent-ink)}
+
+/* Vino Chat mode */
+.chat-view{flex:1;display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:16px}
+.msg{max-width:740px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+.who{font-size:.76rem;color:var(--mute);font-weight:600}
+.body{line-height:1.68;font-size:.95rem;white-space:pre-wrap}
+.msg.user .body{background:var(--card2);border:1px solid var(--border);padding:10px 14px;border-radius:12px;align-self:flex-start;max-width:88%}
+
+.in-wrap{border-top:1px solid var(--border);padding:12px 16px;background:var(--bg)}
+.in-box{max-width:740px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.in-box textarea{width:100%;background:transparent;border:0;resize:none;outline:none;min-height:40px;max-height:160px;font-size:.95rem}
+.in-foot{display:flex;justify-content:flex-end;gap:8px}
+
+/* Vino code mode */
+.code-view{flex:1;display:flex;min-height:0;overflow:hidden}
+.files-pane{width:230px;background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.pane-h{padding:10px 12px;border-bottom:1px solid var(--border);font-size:.82rem;font-weight:700;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.file-list{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:2px}
+.file-row{padding:7px 9px;border-radius:6px;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:.8rem;color:var(--mute)}
+.file-row:hover,.file-row.active{background:var(--card2);color:var(--ink)}
+
+.editor-pane{flex:1;display:flex;flex-direction:column;min-width:0}
+.code-ta{flex:1;width:100%;background:var(--bg);border:0;padding:14px;resize:none;outline:none;font-family:"JetBrains Mono",monospace;font-size:.88rem;line-height:1.6;direction:ltr;text-align:left}
+.term-box{height:175px;border-top:1px solid var(--border);background:var(--sb);display:flex;flex-direction:column}
+.term-out{flex:1;overflow-y:auto;padding:8px 12px;font-family:"JetBrains Mono",monospace;font-size:.8rem;line-height:1.5;white-space:pre-wrap;direction:ltr;text-align:left;color:var(--mute)}
+.term-in{display:flex;border-top:1px solid var(--border);background:var(--card);gap:6px;padding:4px 8px}
+.term-in input{flex:1;background:transparent;border:0;padding:6px 4px;outline:none;font-family:"JetBrains Mono",monospace;font-size:.82rem;direction:ltr;text-align:left}
+
+.preview-pane{width:44%;border-right:1px solid var(--border);background:#fff;display:flex;flex-direction:column;flex-shrink:0}
+.preview-bar{height:38px;background:var(--card);border-bottom:1px solid var(--border);padding:0 10px;display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--mute);gap:6px}
+.preview-pane iframe{flex:1;width:100%;border:0;background:#fff}
+
+dialog{margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:18px;width:min(94vw,520px)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.88rem}
+.hint{font-size:.8rem;color:var(--mute);line-height:1.5}
+
+@media (max-width:900px){
+  .sb{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(100%);transition:transform .2s}
+  .sb.open{transform:none}
+  .code-view{flex-direction:column;overflow-y:auto}
+  .files-pane,.preview-pane{width:100%;border:0;border-top:1px solid var(--border)}
+  .preview-pane{min-height:280px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sb" id="sb">
+    <div class="sb-top">
+      <div class="logo"><span class="mark"></span><span>Vino</span></div>
+      <button type="button" class="btn" id="newChatBtn">+ שיחה חדשה</button>
+    </div>
+    <div class="chats" id="chatList"></div>
+    <div class="sb-foot">
+      <div class="g-card">
+        <div id="gBadge" class="g-off">Google: לא מחובר</div>
+        <div id="gInfo" class="hint">שיחות נשמרות מקומית או לפי חשבון Google</div>
+      </div>
+      <button type="button" class="btn" id="openGoogleBtn">התחברות עם Google</button>
+      <button type="button" class="btn" id="logoutGoogleBtn" hidden>התנתק מ-Google</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="bar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" class="btn" id="menuBtn">☰</button>
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="mChat">Vino</button>
+          <button type="button" class="mode-btn" id="mCode">Vino code</button>
+        </div>
+      </div>
+      <span style="font-size:.8rem;color:var(--mute)" id="statusLbl">Vino מוכן</span>
+    </header>
+
+    <!-- Vino Chat -->
+    <section class="chat-view" id="chatView">
+      <div class="msgs" id="msgs"></div>
+      <div class="in-wrap">
+        <div class="in-box">
+          <textarea id="promptIn" rows="1" placeholder="שאל את Vino..."></textarea>
+          <div class="in-foot">
+            <button type="button" class="btn-p" id="sendBtn">שלח</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vino code Site Builder -->
+    <section class="code-view" id="codeView" hidden>
+      <div class="files-pane">
+        <div class="pane-h">
+          <span>קבצי האתר</span>
+          <button type="button" class="btn" id="addFileBtn" style="padding:3px 8px;font-size:.75rem">+ קובץ</button>
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+
+      <div class="editor-pane">
+        <div class="pane-h">
+          <span id="curFileLbl" style="direction:ltr">index.html</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn" id="runCodeBtn" style="padding:4px 10px;font-size:.78rem">בנה והרץ</button>
+            <button type="button" class="btn-p" id="dlHtmlBtn" style="padding:4px 10px;font-size:.78rem">הורד אתר (index.html)</button>
+          </div>
+        </div>
+        <textarea class="code-ta" id="codeEditor" spellcheck="false"></textarea>
+        <div class="term-box">
+          <div class="term-out" id="termOut">Vino code ready. Describe any website to build or type "help", "ls", "run", "clear".</div>
+          <div class="term-in">
+            <input type="text" id="termIn" placeholder="תאר איזה אתר לבנות או איזה שינוי לעשות בקוד...">
+            <button type="button" class="btn-p" id="termSendBtn" style="padding:4px 12px;font-size:.78rem">בנה</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-pane">
+        <div class="preview-bar">
+          <span>תצוגת אתר חיה</span>
+          <button type="button" class="btn" id="refreshPrevBtn" style="padding:2px 8px;font-size:.75rem">רענן</button>
+        </div>
+        <iframe id="prevFrame" sandbox="allow-scripts"></iframe>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Real Google OAuth Modal -->
+<dialog id="googleDlg">
+  <div class="dlg-h">
+    <strong>התחברות עם חשבון Google</strong>
+    <button type="button" class="btn" id="closeGoogleX">✕</button>
+  </div>
+  <p class="hint">
+    להתחברות אמיתית עם Google: הזן Web Client ID מ-Google Cloud Console (עם ה-Origin של האתר ב-Authorized JavaScript origins) ולחץ על כפתור ההתחברות.
+  </p>
+  <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+    <input type="text" id="gClientIdIn" class="inp" placeholder="xxxxxx-xxxxxx.apps.googleusercontent.com">
+    <button type="button" class="btn" id="saveGClientBtn">שמור Client ID וטען Google</button>
+    <div id="gBtnArea" style="margin-top:6px"></div>
+  </div>
+  <div class="dlg-f">
+    <button type="button" class="btn" id="closeGoogleBtn">סגור</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+
+const S = {
+  mode: "chat",
+  gClientId: "",
+  gUser: null,
+  chatsByScope: {},
+  activeChatByScope: {},
+  files: {
+    "index.html": "<!DOCTYPE html>\n<html lang=\"he\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>האתר שלי</title>\n<link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <header class=\"hero\">\n    <h1>ברוכים הבאים לאתר שלי</h1>\n    <p>נבנה ב-Vino code — ערוך את הקוד או תאר אתר חדש בטרמינל.</p>\n    <button id=\"ctaBtn\">לחץ כאן</button>\n  </header>\n  <script src=\"app.js\"></script>\n</body>\n</html>",
+    "style.css": "*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}\nbody{background:#111317;color:#f5f5f5;min-height:100vh;display:grid;place-items:center;padding:24px}\n.hero{max-width:640px;background:#1b1e24;border:1px solid #2e3440;border-radius:16px;padding:32px;text-align:center;display:grid;gap:16px}\nbutton{background:#d97757;color:#111317;border:0;padding:10px 20px;border-radius:10px;font-weight:700;cursor:pointer;justify-self:center}",
+    "app.js": "document.getElementById('ctaBtn').addEventListener('click', () => {\n  alert('האתר עובד מצוין!');\n});"
+  },
+  activeFile: "index.html"
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem("vino_v6_state") || "null");
+  if(saved){
+    S.gClientId = saved.gClientId || "";
+    S.gUser = saved.gUser || null;
+    S.chatsByScope = saved.chatsByScope || {};
+    S.activeChatByScope = saved.activeChatByScope || {};
+    if(saved.files && Object.keys(saved.files).length) S.files = saved.files;
+    if(saved.activeFile && S.files[saved.activeFile]) S.activeFile = saved.activeFile;
+  }
+} catch(e){}
+
+function scopeKey(){
+  return (S.gUser && S.gUser.email) ? ("g_" + S.gUser.email) : "guest";
+}
+function getChats(){
+  const k = scopeKey();
+  if(!Array.isArray(S.chatsByScope[k])) S.chatsByScope[k] = [];
+  return S.chatsByScope[k];
+}
+function getActiveChatId(){
+  return S.activeChatByScope[scopeKey()] || null;
+}
+function setActiveChatId(id){
+  S.activeChatByScope[scopeKey()] = id;
+}
+
+function save(){
+  try {
+    localStorage.setItem("vino_v6_state", JSON.stringify({
+      gClientId: S.gClientId,
+      gUser: S.gUser,
+      chatsByScope: S.chatsByScope,
+      activeChatByScope: S.activeChatByScope,
+      files: S.files,
+      activeFile: S.activeFile
+    }));
+  } catch(e){}
+}
+
+/* Google OAuth */
+function renderGoogle(){
+  if(S.gUser && S.gUser.email){
+    $("gBadge").textContent = "Google: מחובר";
+    $("gBadge").className = "g-on";
+    $("gInfo").textContent = `${S.gUser.name || "משתמש"} (${S.gUser.email})`;
+    $("logoutGoogleBtn").hidden = false;
+  } else {
+    $("gBadge").textContent = "Google: לא מחובר";
+    $("gBadge").className = "g-off";
+    $("gInfo").textContent = S.gClientId ? "Client ID שמור — לחץ להתחברות" : "שיחות נשמרות מקומית או לפי חשבון Google";
+    $("logoutGoogleBtn").hidden = true;
+  }
+}
+
+function mountGoogleBtn(){
+  const area = $("gBtnArea");
+  area.innerHTML = "";
+  if(!S.gClientId){
+    area.innerHTML = `<div class="hint">הזן Client ID ולחץ שמור.</div>`;
+    return;
+  }
+  if(!window.google || !google.accounts || !google.accounts.id){
+    area.innerHTML = `<div class="hint">טוען Google Identity Services...</div>`;
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: S.gClientId,
+    callback: (resp) => {
+      try {
+        const b64 = resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        const data = JSON.parse(atob(b64));
+        S.gUser = { name: data.name || "Google User", email: data.email || "" };
+        save();
+        renderGoogle();
+        renderChats();
+        renderMsgs();
+        $("googleDlg").close();
+      } catch(err){
+        alert("שגיאה בקריאת התחברות Google.");
+      }
+    }
+  });
+  google.accounts.id.renderButton(area, { theme: "filled_blue", size: "large", text: "signin_with", width: 280 });
+}
+
+$("openGoogleBtn").onclick = () => {
+  $("gClientIdIn").value = S.gClientId;
+  mountGoogleBtn();
+  $("googleDlg").showModal();
+};
+$("closeGoogleX").onclick = () => $("googleDlg").close();
+$("closeGoogleBtn").onclick = () => $("googleDlg").close();
+$("saveGClientBtn").onclick = () => {
+  S.gClientId = $("gClientIdIn").value.trim();
+  save();
+  renderGoogle();
+  mountGoogleBtn();
+};
+$("logoutGoogleBtn").onclick = () => {
+  S.gUser = null;
+  if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  save();
+  renderGoogle();
+  renderChats();
+  renderMsgs();
+};
+
+/* Mode switching */
+function setMode(m){
+  S.mode = m;
+  $("mChat").classList.toggle("active", m === "chat");
+  $("mCode").classList.toggle("active", m === "code");
+  $("chatView").hidden = m !== "chat";
+  $("codeView").hidden = m !== "code";
+  $("statusLbl").textContent = m === "chat" ? "Vino מוכן" : "Vino code מוכן";
+  if(m === "code"){ renderFiles(); renderPreview(); }
+}
+$("mChat").onclick = () => setMode("chat");
+$("mCode").onclick = () => setMode("code");
+$("menuBtn").onclick = () => $("sb").classList.toggle("open");
+
+/* Vino Chat */
+function getChat(){
+  const aid = getActiveChatId();
+  return getChats().find(c => c.id === aid) || null;
+}
+
+function renderChats(){
+  const el = $("chatList");
+  el.innerHTML = "";
+  const aid = getActiveChatId();
+  getChats().forEach(c => {
+    const d = document.createElement("div");
+    d.className = "chat-item" + (c.id === aid ? " active" : "");
+    d.textContent = c.title;
+    d.onclick = () => {
+      setActiveChatId(c.id);
+      save();
+      renderChats();
+      renderMsgs();
+      $("sb").classList.remove("open");
+    };
+    el.appendChild(d);
+  });
+}
+
+function renderMsgs(){
+  const box = $("msgs");
+  box.innerHTML = "";
+  const c = getChat();
+  const list = c ? c.messages : [{ who: "Vino", text: "איך אפשר לעזור? השיחות נשמרות אוטומטית." }];
+  list.forEach(m => {
+    const d = document.createElement("div");
+    d.className = "msg " + (m.who === "אתה" ? "user" : "ai");
+    d.innerHTML = `<div class="who">${m.who}</div><div class="body"></div>`;
+    d.querySelector(".body").textContent = m.text;
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+async function askModel(systemPrompt, userPrompt){
+  try {
+    const ac = new AbortController();
+    const tm = setTimeout(() => ac.abort(), 9000);
+    const res = await fetch("https://text.pollinations.ai/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        model: "openai"
+      }),
+      signal: ac.signal
+    });
+    clearTimeout(tm);
+    if(res.ok){
+      const txt = (await res.text() || "").trim();
+      if(txt) return txt;
+    }
+  } catch(e){}
+  return null;
+}
+
+async function sendMsg(){
+  const t = $("promptIn").value.trim();
+  if(!t) return;
+  const list = getChats();
+  let c = getChat();
+  if(!c){
+    c = { id: "c_" + Date.now(), title: t.slice(0, 34), messages: [] };
+    list.unshift(c);
+    setActiveChatId(c.id);
+  }
+  c.messages.push({ who: "אתה", text: t });
+  $("promptIn").value = "";
+  save();
+  renderChats();
+  renderMsgs();
+  $("statusLbl").textContent = "חושב...";
+  const reply = await askModel("You are Vino, a clear and helpful assistant. Respond in the user's language.", t);
+  c.messages.push({ who: "Vino", text: reply || "לא הצלחתי לקבל תגובה כרגע, נסה שוב." });
+  $("statusLbl").textContent = "Vino מוכן";
+  save();
+  renderMsgs();
+}
+
+$("sendBtn").onclick = sendMsg;
+$("promptIn").onkeydown = e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMsg(); } };
+$("newChatBtn").onclick = () => {
+  setActiveChatId(null);
+  save();
+  renderChats();
+  renderMsgs();
+};
+
+/* Vino code Site Builder */
+function renderFiles(){
+  const el = $("fileList");
+  el.innerHTML = "";
+  Object.keys(S.files).forEach(name => {
+    const d = document.createElement("div");
+    d.className = "file-row" + (name === S.activeFile ? " active" : "");
+    d.textContent = name;
+    d.onclick = () => {
+      S.files[S.activeFile] = $("codeEditor").value;
+      S.activeFile = name;
+      $("curFileLbl").textContent = name;
+      $("codeEditor").value = S.files[name];
+      save();
+      renderFiles();
+    };
+    el.appendChild(d);
+  });
+  $("curFileLbl").textContent = S.activeFile;
+  $("codeEditor").value = S.files[S.activeFile] || "";
+}
+
+$("codeEditor").oninput = () => {
+  S.files[S.activeFile] = $("codeEditor").value;
+  save();
+};
+
+$("addFileBtn").onclick = () => {
+  const name = prompt("שם קובץ (למשל style.css, script.js או about.html):");
+  if(!name) return;
+  const clean = name.trim();
+  if(!clean || S.files[clean]) return;
+  S.files[clean] = "";
+  S.activeFile = clean;
+  save();
+  renderFiles();
+};
+
+function buildBundle(){
+  let html = S.files["index.html"] || "<!DOCTYPE html><html><body></body></html>";
+  const css = Object.entries(S.files).filter(([k]) => k.endsWith(".css")).map(([,v]) => v).join("\n");
+  const js = Object.entries(S.files).filter(([k]) => k.endsWith(".js")).map(([,v]) => v).join("\n");
+  html = html.replace(/<link[^>]+href=["'][^"']*\.css["'][^>]*>/gi, "");
+  if(css){
+    if(html.includes("</head>")) html = html.replace("</head>", "<style>" + css + "</style></head>");
+    else html = "<head><style>" + css + "</style></head>" + html;
+  }
+  if(js){
+    html = html.replace(/<script\s+src=["'][^"']+["']\s*><\/script>/gi, "");
+    html = html + "\n<script>" + js + "<\/script>";
+  }
+  return html;
+}
+
+function renderPreview(){
+  S.files[S.activeFile] = $("codeEditor").value;
+  save();
+  $("prevFrame").srcdoc = buildBundle();
+}
+$("runCodeBtn").onclick = renderPreview;
+$("refreshPrevBtn").onclick = renderPreview;
+
+$("dlHtmlBtn").onclick = () => {
+  renderPreview();
+  const blob = new Blob([buildBundle()], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "index.html";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2500);
+};
+
+function logTerm(line){
+  $("termOut").textContent += "\n" + line;
+  $("termOut").scrollTop = $("termOut").scrollHeight;
+}
+
+function buildFallbackSite(promptText){
+  const title = promptText.slice(0, 48) || "האתר שלי";
+  return `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0f1115;color:#f3f4f6;line-height:1.6}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 28px;border-bottom:1px solid #242936;background:#141820}
+.hero{padding:64px 24px;text-align:center;max-width:780px;margin:0 auto;display:grid;gap:16px}
+.hero h1{font-size:2.2rem}
+.btn{background:#d97757;color:#111;border:0;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;justify-self:center}
+.grid{max-width:960px;margin:0 auto 56px;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#161a22;border:1px solid #242936;border-radius:14px;padding:20px;display:grid;gap:8px}
+</style>
+</head>
+<body>
+  <nav><strong>${title}</strong><span>מוכן לשינוי</span></nav>
+  <section class="hero">
+    <h1>${title}</h1>
+    <p>אתר מעוצב ומוכן לעריכה — אפשר לבקש בטרמינל לשנות צבעים, סקציות, כפתורים או טקסטים.</p>
+    <button class="btn" onclick="document.getElementById('out').textContent='הפעולה בוצעה בהצלחה!'">התחל עכשיו</button>
+    <p id="out"></p>
+  </section>
+  <section class="grid">
+    <div class="card"><h3>חלק 1</h3><p>תוכן מרכזי וברור עבור המבקרים באתר.</p></div>
+    <div class="card"><h3>חלק 2</h3><p>עיצוב רספונסיבי שמתאים למחשב ולנייד.</p></div>
+    <div class="card"><h3>חלק 3</h3><p>קוד נקי שניתן להוריד כקובץ HTML בלחיצה.</p></div>
+  </section>
+</body>
+</html>`;
+}
+
+async function runTermPrompt(){
+  const cmd = $("termIn").value.trim();
+  $("termIn").value = "";
+  if(!cmd) return;
+  logTerm("$ " + cmd);
+  if(cmd === "help"){ logTerm("Commands: help | ls | run | clear | <describe website or code edit>"); return; }
+  if(cmd === "ls"){ logTerm(Object.keys(S.files).join("  ")); return; }
+  if(cmd === "clear"){ $("termOut").textContent = ""; return; }
+  if(cmd === "run"){ renderPreview(); logTerm("Site preview updated."); return; }
+
+  S.files[S.activeFile] = $("codeEditor").value;
+  logTerm("Building site...");
+  const ans = await askModel(
+    "You are Vino code, a web site builder. Return ONLY valid complete HTML (including embedded <style> and <script> if needed) for the requested website or edit, with no markdown code fences.",
+    `Current file (${S.activeFile}):\n${S.files[S.activeFile].slice(0, 3500)}\n\nWebsite request: ${cmd}`
+  );
+  let cleaned = "";
+  if(ans){
+    cleaned = ans.replace(/^```[a-zA-Z]*\n?/, "").replace(/\n?```$/, "").trim();
+  }
+  if(!cleaned || (!cleaned.includes("<") && !cleaned.includes("{"))){
+    cleaned = buildFallbackSite(cmd);
+    logTerm("Built starter site template from request (offline fallback).");
+  } else {
+    logTerm(`Built and updated ${S.activeFile}.`);
+  }
+  S.files[S.activeFile] = cleaned;
+  $("codeEditor").value = cleaned;
+  save();
+  renderPreview();
+}
+
+$("termIn").onkeydown = e => { if(e.key === "Enter") runTermPrompt(); };
+$("termSendBtn").onclick = runTermPrompt;
+
+renderGoogle();
+renderChats();
+renderMsgs();
+renderFiles();
+renderPreview();
+})();
+</script>
+</body>
+</html>
